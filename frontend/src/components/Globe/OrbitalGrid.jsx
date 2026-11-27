@@ -70,19 +70,8 @@ function AltitudeShell({ altitudeKm, color = '#6366f1', opacity = 0.04 }) {
     <group>
       {/* Equatorial ring at this altitude */}
       <line geometry={geometry}>
-        <lineBasicMaterial color={color} transparent opacity={opacity * 3} depthWrite={false} />
+        <lineBasicMaterial color={color} transparent opacity={opacity * 5} depthWrite={false} />
       </line>
-      {/* Thin wireframe shell */}
-      <mesh>
-        <sphereGeometry args={[radius, 32, 16]} />
-        <meshBasicMaterial
-          color={color}
-          transparent
-          opacity={opacity}
-          wireframe
-          depthWrite={false}
-        />
-      </mesh>
     </group>
   );
 }

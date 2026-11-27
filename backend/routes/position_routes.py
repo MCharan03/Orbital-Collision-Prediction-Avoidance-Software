@@ -131,3 +131,36 @@ def get_timeseries():
         "step_seconds": step_sec,
         "frames": frames,
     })
+
+
+@position_bp.route("/api/tles", methods=["GET"])
+def get_tles():
+    """
+    Return raw TLE data (line1, line2, name, norad_id) for client-side propagation.
+    Query params:
+      - group: CelesTrak group (default: 'stations')
+      - limit: max number of TLEs (default: 200)
+    """
+    group = request.args.get("group", "stations")
+    limit = int(request.args.get("limit", 200))
+
+    raw_data = fetch_tle_data(group)
+    tles = []
+    for sat in raw_data[:limit]:
+        line1 = sat.get("TLE_LINE1", "")
+        line2 = sat.get("TLE_LINE2", "")
+        if line1 and line2:
+            tles.append({
+                "norad_id": int(sat.get("NORAD_CAT_ID", 0)),
+                "name": sat.get("OBJECT_NAME", "UNKNOWN"),
+                "line1": line1,
+                "line2": line2,
+            })
+
+    return jsonify({
+        "status": "success",
+        "group": group,
+        "count": len(tles),
+        "tles": tles,
+    })
+

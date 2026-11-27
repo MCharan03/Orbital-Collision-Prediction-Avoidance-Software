@@ -66,7 +66,9 @@ def generate_24h_forecast(satellites: list[dict],
 
     # ── Build Satrec objects once ──────────────────────────────
     sat_lookup = {}
-    for sat in satellites:
+    
+    # Cap to 500 for forecast performance
+    for sat in satellites[:500]:
         satrec = create_satrec_from_omm(sat)
         if satrec is None:
             continue

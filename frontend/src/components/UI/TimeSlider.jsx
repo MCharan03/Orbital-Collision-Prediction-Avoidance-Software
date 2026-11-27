@@ -1,44 +1,39 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { motion } from 'framer-motion';
+import { Play, Pause, RotateCw } from 'lucide-react';
 
 /**
- * TimeSlider.jsx — Time simulation control with play/pause and scrubbing.
+ * TimeSlider — compact single-row horizontal time control.
  */
 export default function TimeSlider({ onTimeChange, isLoading }) {
   const [offsetMinutes, setOffsetMinutes] = useState(0);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [speed, setSpeed] = useState(1);
+  const [isPlaying, setIsPlaying]         = useState(false);
+  const [speed, setSpeed]                 = useState(1);
   const intervalRef = useRef(null);
-  const maxMinutes = 24 * 60; // 24 hours
+  const MAX = 24 * 60;
 
-  const currentTime = new Date(Date.now() + offsetMinutes * 60 * 1000);
+  const currentTime = new Date(Date.now() + offsetMinutes * 60_000);
 
-  const handleSliderChange = useCallback((e) => {
+  const handleSlider = useCallback((e) => {
     const val = parseInt(e.target.value);
     setOffsetMinutes(val);
-    onTimeChange?.(new Date(Date.now() + val * 60 * 1000));
+    onTimeChange?.(new Date(Date.now() + val * 60_000));
   }, [onTimeChange]);
 
-  // Play/Pause logic
   useEffect(() => {
     if (isPlaying) {
       intervalRef.current = setInterval(() => {
         setOffsetMinutes(prev => {
-          const next = prev + speed * 5; // 5 minutes per tick
-          if (next >= maxMinutes) {
-            setIsPlaying(false);
-            return maxMinutes;
-          }
-          const newTime = new Date(Date.now() + next * 60 * 1000);
-          onTimeChange?.(newTime);
+          const next = prev + speed * 5;
+          if (next >= MAX) { setIsPlaying(false); return MAX; }
+          onTimeChange?.(new Date(Date.now() + next * 60_000));
           return next;
         });
-      }, 1000); // Every second, advance 5 min of sim time
+      }, 1000);
     } else {
       clearInterval(intervalRef.current);
     }
     return () => clearInterval(intervalRef.current);
-  }, [isPlaying, speed, onTimeChange, maxMinutes]);
+  }, [isPlaying, speed, onTimeChange, MAX]);
 
   const handleReset = () => {
     setOffsetMinutes(0);
@@ -46,68 +41,83 @@ export default function TimeSlider({ onTimeChange, isLoading }) {
     onTimeChange?.(new Date());
   };
 
-  const formatTime = (date) => {
-    return date.toISOString().replace('T', ' ').substring(0, 19) + ' UTC';
-  };
-
   const formatOffset = () => {
     if (offsetMinutes === 0) return 'NOW';
     const h = Math.floor(offsetMinutes / 60);
     const m = offsetMinutes % 60;
-    return `+${h}h ${m}m`;
+    return `+${h}h${m > 0 ? ` ${m}m` : ''}`;
   };
 
-  return (
-    <motion.div 
-      className="time-slider-container"
-      initial={{ y: 50, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ type: 'spring', damping: 20, stiffness: 100 }}
-    >
-      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', opacity: 0.6 }}>
-        <span style={{ fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.15em', fontWeight: 800 }}>TIME</span>
-      </div>
+  const pct = (offsetMinutes / MAX) * 100;
 
+  const btnClass = `flex items-center gap-1 rounded-lg border px-3 py-1.5 text-[11px] font-semibold transition-all duration-150 disabled:opacity-40`;
+  const activeBtn = `border-cyan-300/50 bg-cyan-400/15 text-cyan-200 hover:bg-cyan-400/25`;
+  const idleBtn   = `border-white/15 bg-white/5 text-white/70 hover:bg-white/10 hover:text-white`;
+
+  return (
+    <div className="flex items-center gap-3 w-full">
+      {/* Label */}
+      <span className="text-[9px] font-bold tracking-[0.18em] text-white/40 shrink-0">TIME</span>
+
+      {/* Play / Pause */}
       <button
-        className={`time-btn ${isPlaying ? 'active' : ''}`}
-        onClick={() => setIsPlaying(!isPlaying)}
+        className={`${btnClass} ${isPlaying ? activeBtn : idleBtn} shrink-0`}
+        onClick={() => setIsPlaying(p => !p)}
         disabled={isLoading}
       >
-        {isPlaying ? '⏸ PAUSE' : '▶ PLAY'}
+        {isPlaying ? <Pause size={11} className="fill-current" /> : <Play size={11} className="fill-current" />}
+        {isPlaying ? 'PAUSE' : 'PLAY'}
       </button>
 
-      <div className="slider-track-wrap">
-        <div className="slider-info">
-          <span className="slider-clock">{formatTime(currentTime)}</span>
-          <span className="slider-offset">{formatOffset()}</span>
-        </div>
+      {/* Clock readout */}
+      <span className="font-mono text-[11px] font-semibold text-white/80 shrink-0 tabular-nums">
+        {currentTime.toISOString().replace('T', ' ').slice(0, 19)}{' '}
+        <span className="text-cyan-300">{formatOffset()}</span>
+      </span>
+
+      {/* Slider track */}
+      <div className="relative flex-1 h-[3px] rounded-full bg-white/10 cursor-pointer">
+        {/* Filled portion */}
+        <div
+          className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-cyan-500 to-blue-400 shadow-[0_0_8px_rgba(34,211,238,0.7)]"
+          style={{ width: `${pct}%` }}
+        />
+        {/* Thumb */}
+        <div
+          className="absolute top-1/2 -translate-y-1/2 h-3 w-3 rounded-full bg-white shadow-[0_0_10px_rgba(255,255,255,0.8)] border-2 border-cyan-300 pointer-events-none"
+          style={{ left: `calc(${pct}% - 6px)` }}
+        />
         <input
           type="range"
-          className="time-slider-input"
-          min="0"
-          max={maxMinutes}
-          step="5"
+          className="absolute inset-0 w-full opacity-0 cursor-pointer"
+          min={0} max={MAX} step={5}
           value={offsetMinutes}
-          onChange={handleSliderChange}
+          onChange={handleSlider}
           disabled={isLoading}
         />
       </div>
 
-      <button className="time-btn" onClick={handleReset} style={{ minWidth: '80px' }}>
-        ↺ NOW
+      {/* Reset to NOW */}
+      <button
+        className={`${btnClass} ${offsetMinutes === 0 ? idleBtn : activeBtn} shrink-0`}
+        onClick={handleReset}
+        disabled={isLoading}
+      >
+        <RotateCw size={11} /> NOW
       </button>
 
+      {/* Speed selector */}
       <select
-        className="time-btn"
         value={speed}
-        onChange={(e) => setSpeed(parseInt(e.target.value))}
-        style={{ minWidth: '70px', paddingRight: '24px' }}
+        onChange={e => setSpeed(parseInt(e.target.value))}
+        className="rounded-lg border border-white/15 bg-white/5 px-2 py-1.5 text-[11px] font-semibold text-white/80 outline-none cursor-pointer hover:bg-white/10 transition-all shrink-0"
+        style={{ appearance: 'none' }}
       >
-        <option value={1}>1x</option>
-        <option value={2}>2x</option>
-        <option value={5}>5x</option>
-        <option value={10}>10x</option>
+        <option value={1}>1×</option>
+        <option value={2}>2×</option>
+        <option value={5}>5×</option>
+        <option value={10}>10×</option>
       </select>
-    </motion.div>
+    </div>
   );
 }

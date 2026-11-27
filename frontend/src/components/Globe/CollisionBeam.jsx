@@ -10,20 +10,40 @@ import { Html, Line } from '@react-three/drei';
 import * as THREE from 'three';
 import { RISK_COLORS } from '../../constants';
 
-export default function CollisionBeam({ collision, visible = true }) {
+export default function CollisionBeam({ collision, visible = true, systemState, isHighestRisk }) {
   const groupRef = useRef();
-  const opacityRef = useRef(0.6);
 
   const {
     sat1_position: p1,
     sat2_position: p2,
     risk_level,
     min_distance_km,
-    sat1_name,
-    sat2_name,
   } = collision;
 
-  const color = RISK_COLORS[risk_level] || RISK_COLORS.NONE;
+  // Determine base color based on state
+  let color = RISK_COLORS[risk_level] || RISK_COLORS.NONE;
+  let opacity = 0.5;
+  let lineWidth = risk_level === 'HIGH' ? 2.5 : risk_level === 'MEDIUM' ? 1.8 : 1.2;
+  let glowWidth = risk_level === 'HIGH' ? 6 : 4;
+  let glowOpacity = 0.12;
+
+  if (systemState === 'SCAN') {
+    color = '#ffffff';
+    opacity = 0.8;
+    lineWidth = 4;
+    glowWidth = 8;
+    glowOpacity = 0.3;
+  } else if (systemState === 'DETECT' && isHighestRisk) {
+    color = '#ff0000';
+    opacity = 1.0;
+    lineWidth = 4;
+    glowWidth = 10;
+    glowOpacity = 0.4;
+  } else if (systemState === 'RESOLVE' && isHighestRisk) {
+    color = '#22c55e'; // Green
+    opacity = 0.2; // Fade out
+    glowOpacity = 0;
+  }
 
   const linePoints = useMemo(() => {
     if (!p1 || !p2) return null;
@@ -42,23 +62,7 @@ export default function CollisionBeam({ collision, visible = true }) {
     ];
   }, [p1, p2]);
 
-  const formatDist = (km) => {
-    if (km < 1) return `${(km * 1000).toFixed(0)}m`;
-    if (km < 100) return `${km.toFixed(1)}km`;
-    return `${km.toFixed(0)}km`;
-  };
-
-  useFrame(({ clock }) => {
-    if (!groupRef.current) return;
-    const t = clock.elapsedTime;
-    // Pulsing opacity
-    opacityRef.current = 0.35 + Math.sin(t * 3) * 0.25;
-  });
-
   if (!visible || !linePoints || !midpoint) return null;
-
-  const isHigh = risk_level === 'HIGH';
-  const isMedium = risk_level === 'MEDIUM';
 
   return (
     <group ref={groupRef}>
@@ -66,9 +70,9 @@ export default function CollisionBeam({ collision, visible = true }) {
       <Line
         points={linePoints}
         color={color}
-        lineWidth={isHigh ? 2.5 : isMedium ? 1.8 : 1.2}
+        lineWidth={lineWidth}
         transparent
-        opacity={0.5}
+        opacity={opacity}
         depthWrite={false}
         dashed
         dashSize={0.02}
@@ -77,31 +81,33 @@ export default function CollisionBeam({ collision, visible = true }) {
       />
 
       {/* Secondary glow line (wider, more transparent) */}
-      {(isHigh || isMedium) && (
+      {(risk_level === 'HIGH' || risk_level === 'MEDIUM' || systemState === 'SCAN') && systemState !== 'RESOLVE' && (
         <Line
           points={linePoints}
           color={color}
-          lineWidth={isHigh ? 6 : 4}
+          lineWidth={glowWidth}
           transparent
-          opacity={0.12}
+          opacity={glowOpacity}
           depthWrite={false}
         />
       )}
 
       {/* Glowing midpoint sphere */}
-      <group position={midpoint}>
-        <mesh>
-          <sphereGeometry args={[0.008, 12, 12]} />
-          <meshBasicMaterial
-            color={new THREE.Color(color).multiplyScalar(3)}
-            toneMapped={false}
-            transparent
-            opacity={0.7}
-            depthWrite={false}
-            blending={THREE.AdditiveBlending}
-          />
-        </mesh>
-      </group>
+      {systemState !== 'RESOLVE' && (
+        <group position={midpoint}>
+          <mesh>
+            <sphereGeometry args={[systemState === 'DETECT' && isHighestRisk ? 0.015 : 0.008, 12, 12]} />
+            <meshBasicMaterial
+              color={new THREE.Color(color).multiplyScalar(systemState === 'DETECT' && isHighestRisk ? 4 : 3)}
+              toneMapped={false}
+              transparent
+              opacity={systemState === 'DETECT' && isHighestRisk ? 1 : 0.7}
+              depthWrite={false}
+              blending={THREE.AdditiveBlending}
+            />
+          </mesh>
+        </group>
+      )}
     </group>
   );
 }

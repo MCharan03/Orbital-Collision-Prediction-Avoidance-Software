@@ -34,7 +34,7 @@ EARTH_RADIUS_KM = 6371.0
 EARTH_MU = 398600.4418  # km³/s² — Standard gravitational parameter
 
 # ─── Server ──────────────────────────────────────────────────────
-FLASK_HOST = "0.0.0.0"
-FLASK_PORT = 5000
-FLASK_DEBUG = True
+FLASK_HOST = os.environ.get("FLASK_HOST", "127.0.0.1")
+FLASK_PORT = int(os.environ.get("FLASK_PORT", "5000"))
+FLASK_DEBUG = os.environ.get("FLASK_DEBUG", "0") == "1"
 CORS_ORIGINS = ["*"]

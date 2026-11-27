@@ -1,38 +1,36 @@
-import { Routes, Route, useLocation } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
-import LandingPage from './components/Landing/LandingPage';
-import Dashboard from './components/Dashboard/Dashboard';
+import { Routes, Route, useLocation, Navigate } from 'react-router-dom';
 
-const pageVariants = {
-  initial: { opacity: 0, y: 20 },
-  in: { opacity: 1, y: 0 },
-  out: { opacity: 0, y: -20 }
-};
+import Landing from './forgex/pages/Landing';
+import CommandCenter from './forgex/pages/CommandCenter';
+import Prediction from './forgex/pages/Prediction';
+import EventDetail from './forgex/pages/EventDetail';
+import Maneuver from './forgex/pages/Maneuver';
+import ModelPerformance from './forgex/pages/ModelPerformance';
 
-const pageTransition = {
-  type: "tween",
-  ease: "anticipate",
-  duration: 0.5
-};
+// The original live-TLE operational dashboard is preserved at /legacy.
+import LegacyDashboard from './components/Dashboard/Dashboard';
+
+/* CSS entrance keeps the content visible even where the compositor never runs
+   a JS frame (background tabs, headless capture, reduced-motion machines). */
+function Fade({ children }) {
+  return <div className="fx-route">{children}</div>;
+}
 
 function App() {
   const location = useLocation();
 
   return (
-    <AnimatePresence mode="wait">
-      <Routes location={location} key={location.pathname}>
-        <Route path="/" element={
-          <motion.div initial="initial" animate="in" exit="out" variants={pageVariants} transition={pageTransition} className="min-h-screen">
-            <LandingPage />
-          </motion.div>
-        } />
-        <Route path="/dashboard" element={
-          <motion.div initial="initial" animate="in" exit="out" variants={pageVariants} transition={pageTransition} className="min-h-screen">
-            <Dashboard />
-          </motion.div>
-        } />
-      </Routes>
-    </AnimatePresence>
+    <Routes location={location} key={location.pathname}>
+          <Route path="/" element={<Landing />} />
+        <Route path="/command" element={<Fade><CommandCenter /></Fade>} />
+        <Route path="/predict" element={<Fade><Prediction /></Fade>} />
+        <Route path="/events/:eventId" element={<Fade><EventDetail /></Fade>} />
+        <Route path="/events" element={<Navigate to="/predict" replace />} />
+        <Route path="/maneuver" element={<Fade><Maneuver /></Fade>} />
+        <Route path="/model" element={<Fade><ModelPerformance /></Fade>} />
+        <Route path="/legacy" element={<Fade><LegacyDashboard /></Fade>} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
   );
 }
 

@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Activity, TrendingUp, TrendingDown, Minus, ChevronDown, ChevronUp, AlertTriangle, Clock, Shield, Radar } from 'lucide-react';
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip as RechartsTooltip, Legend } from 'recharts';
 
 /**
  * ForecastPanel.jsx — 24-Hour Predictive Forecast for Proactive Space Traffic Management.
@@ -268,25 +269,38 @@ export default function ForecastPanel({ forecast, loading }) {
               </motion.div>
             )}
 
-            {/* ── Summary Stats ───────────────── */}
+            {/* ── Summary Stats (Charts) ───────────────── */}
             {summary && (
-              <div className="forecast-stats">
-                <div className="forecast-stat">
-                  <div className="forecast-stat-value" style={{ color: '#ef4444' }}>{summary.hours_high_risk}</div>
-                  <div className="forecast-stat-label">HRS HIGH</div>
-                </div>
-                <div className="forecast-stat">
-                  <div className="forecast-stat-value" style={{ color: '#f59e0b' }}>{summary.hours_medium_risk}</div>
-                  <div className="forecast-stat-label">HRS MED</div>
-                </div>
-                <div className="forecast-stat">
-                  <div className="forecast-stat-value" style={{ color: '#22c55e' }}>{summary.hours_clear}</div>
-                  <div className="forecast-stat-label">HRS CLEAR</div>
-                </div>
-                <div className="forecast-stat">
-                  <div className="forecast-stat-value accent">{summary.unique_conjunction_pairs}</div>
-                  <div className="forecast-stat-label">PAIRS</div>
-                </div>
+              <div className="forecast-stats-chart-area" style={{ width: '100%', height: 160, marginTop: 20 }}>
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={[
+                        { name: 'High Risk', value: summary.hours_high_risk, color: '#ef4444' },
+                        { name: 'Medium Risk', value: summary.hours_medium_risk, color: '#f59e0b' },
+                        { name: 'Clear', value: summary.hours_clear, color: '#22c55e' }
+                      ].filter(d => d.value > 0)}
+                      cx="50%"
+                      cy="50%"
+                      innerRadius={45}
+                      outerRadius={65}
+                      paddingAngle={4}
+                      dataKey="value"
+                      stroke="none"
+                    >
+                      {[{ name: 'High Risk', value: summary.hours_high_risk, color: '#ef4444' },
+                        { name: 'Medium Risk', value: summary.hours_medium_risk, color: '#f59e0b' },
+                        { name: 'Clear', value: summary.hours_clear, color: '#22c55e' }].filter(d => d.value > 0).map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={entry.color} style={{ filter: `drop-shadow(0px 0px 8px ${entry.color}88)` }} />
+                      ))}
+                    </Pie>
+                    <RechartsTooltip 
+                      contentStyle={{ backgroundColor: 'rgba(8,12,28,0.85)', backdropFilter: 'blur(10px)', border: '1px solid rgba(168,85,247,0.3)', borderRadius: 8, color: '#fff', fontSize: '12px' }}
+                      itemStyle={{ color: '#fff' }}
+                    />
+                    <Legend verticalAlign="middle" align="right" layout="vertical" iconType="circle" wrapperStyle={{ fontSize: '11px', fontFamily: 'var(--font-mono)' }} />
+                  </PieChart>
+                </ResponsiveContainer>
               </div>
             )}
           </motion.div>

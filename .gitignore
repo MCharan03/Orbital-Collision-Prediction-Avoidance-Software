@@ -57,5 +57,11 @@ dist/
 # Local Cache files for Forge-X
 backend/cache/*.json
 
+# FORGE-X generated artifacts (deterministic corpus, trained model, uploads)
+backend/data/forgex/cdm_corpus.json
+backend/data/forgex/uploads.json
+backend/data/forgex/model_metrics.json
+backend/models/forgex_cdm_model.joblib
+
 # Large Binary Files (Optional - but PPTs are okay usually)
 # If PPTs are huge, consider LFS, but for now they're small.

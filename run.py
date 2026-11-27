@@ -24,7 +24,7 @@ def read_stream(stream, prefix, color):
 
 def main():
     sys.stdout.reconfigure(encoding='utf-8')
-    print("\033[96m=== Starting Forge-X Pipeline ===\033[0m")
+    print("\033[96m=== Starting Orbi-X Pipeline ===\033[0m")
     
     # We use CREATE_NEW_PROCESS_GROUP on Windows to separate signals 
     # and allowing taskkill to nuke the whole process tree.
@@ -86,7 +86,7 @@ def main():
             time.sleep(1)
 
     except KeyboardInterrupt:
-        print("\n\033[91m[SYSTEM] Shutting down Forge-X Pipeline...\033[0m")
+        print("\n\033[91m[SYSTEM] Shutting down Orbi-X Pipeline...\033[0m")
     finally:
         # Cleanup
         # Important: taskkill gracefully tears down the entire subtree on Windows
@@ -102,7 +102,7 @@ def main():
             if backend_process:
                 backend_process.terminate()
         
-        print("\033[96m=== Forge-X Pipeline Stopped ===\033[0m")
+        print("\033[96m=== Orbi-X Pipeline Stopped ===\033[0m")
         sys.exit(0)
 
 if __name__ == "__main__":

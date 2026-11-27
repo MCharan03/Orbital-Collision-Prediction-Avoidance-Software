@@ -1,5 +1,5 @@
 """
-Forge-X — AI-Based Autonomous Space Traffic Management System
+Orbi-X — AI-Based Autonomous Space Traffic Management System
 Flask Application Factory
 
 Entry point for the backend server.
@@ -23,6 +23,7 @@ from routes.traffic_manager_routes import traffic_manager_bp
 from routes.cascade_routes import cascade_bp
 from routes.resolver_routes import resolver_bp
 from routes.forecast_routes import forecast_bp
+from routes.forgex_routes import forge_bp
 
 def create_app():
     """Create and configure the Flask application."""
@@ -44,13 +45,14 @@ def create_app():
     app.register_blueprint(cascade_bp)
     app.register_blueprint(resolver_bp)
     app.register_blueprint(forecast_bp)
+    app.register_blueprint(forge_bp)
 
     # Health check
     @app.route("/api/health", methods=["GET"])
     def health():
         return jsonify({
             "status": "ok",
-            "service": "Forge-X Space Traffic Management",
+            "service": "Orbi-X Space Traffic Management",
             "version": "1.0.0",
         })
 
@@ -58,7 +60,7 @@ def create_app():
     @app.route("/api", methods=["GET"])
     def api_index():
         return jsonify({
-            "service": "Forge-X API",
+            "service": "Orbi-X API",
             "endpoints": {
                 "health": "/api/health",
                 "satellites": "/api/satellites?group=stations",
@@ -73,6 +75,13 @@ def create_app():
                 "ml_risk": "/api/ml-risk",
                 "dashboard": "/api/dashboard?group=stations",
                 "forecast": "/api/forecast?group=stations&step=120",
+                "forgex_overview": "/api/forgex/overview",
+                "forgex_events": "/api/forgex/events?limit=60",
+                "forgex_event_detail": "/api/forgex/events/<event_id>",
+                "forgex_model_performance": "/api/forgex/model/performance",
+                "forgex_maneuver_optimize": "POST /api/forgex/maneuver/optimize",
+                "forgex_maneuver_simulate": "POST /api/forgex/maneuver/simulate",
+                "forgex_cdm_upload": "POST /api/forgex/cdm/upload",
             },
         })
 
