@@ -25,7 +25,7 @@ export default function NegotiationFeed({ resolutions, onClose }) {
       } else {
         clearInterval(interval);
       }
-    }, 400);
+    }, 300);
 
     return () => clearInterval(interval);
   }, [resolutions]);
