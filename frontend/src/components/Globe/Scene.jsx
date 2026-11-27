@@ -13,15 +13,13 @@ import DensityField from './DensityField';
 import OrbitalGrid from './OrbitalGrid';
 import CollisionBeam from './CollisionBeam';
 import SatelliteLabel from './SatelliteLabel';
-/** Legacy scene-only hook; kept available so the import resolves after trim. */
+/**
+ * Legacy scene hook. Positions come from the dashboard API, so no per-frame
+ * TLE propagation is needed here; the map stays empty and satellites render
+ * from their supplied positions.
+ */
 export function useTLEPropagation() {
-  return {
-    active: false,
-    refreshAll: async () => {},
-    cancelAll: () => {},
-    getSatelliteById: () => null,
-    hasPositionFor: () => false,
-  };
+  return { satrecs: {} };
 }
 
 /**

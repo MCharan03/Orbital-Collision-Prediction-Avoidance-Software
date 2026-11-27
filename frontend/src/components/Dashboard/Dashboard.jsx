@@ -487,7 +487,7 @@ function Dashboard() {
         />
       </div>
 
-      <div className="absolute left-4 top-[92px] z-20 flex w-[285px] flex-col gap-3">
+      <div className="fx-scroll absolute left-4 top-[92px] z-20 flex max-h-[calc(100vh-180px)] w-[285px] flex-col gap-3 pr-1">
         <div className="grid grid-cols-2 gap-3">
           <StatCard icon={<Crosshair size={16} />} value={isLoading ? '...' : positions.length} label="TRACKED" accent="text-cyan-300" />
           <StatCard icon={<TriangleAlert size={16} />} value={isLoading ? '...' : highRisk} label="HIGH RISK" accent="text-red-400" />
@@ -544,7 +544,7 @@ function Dashboard() {
         </GlassPanel>
       </div>
 
-      <div className="absolute right-4 top-[92px] z-20 flex w-[355px] flex-col gap-3">
+      <div className="fx-scroll absolute right-4 top-[92px] z-20 flex max-h-[calc(100vh-180px)] w-[355px] flex-col gap-3 pr-1">
         <button
           onClick={runAutoResolve}
           disabled={resolving}

@@ -3,15 +3,12 @@ import { useFrame } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import * as THREE from 'three';
 import { RISK_COLORS } from '../../constants';
-/** Legacy hook kept available so the import resolves after the trim. */
-export function useTLEPropagation() {
-  return {
-    active: false,
-    refreshAll: async () => {},
-    cancelAll: () => {},
-    getSatelliteById: () => null,
-    hasPositionFor: () => false,
-  };
+/**
+ * Legacy helper. The dashboard supplies propagated positions, so there is no
+ * locally propagated state to return; satellites stay at their static position.
+ */
+function propagateTLE() {
+  return null;
 }
 
 // Generate a procedural satellite icon sprite texture

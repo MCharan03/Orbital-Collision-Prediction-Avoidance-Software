@@ -50,7 +50,6 @@
   text-rendering: optimizeLegibility;
   position: relative;
   isolation: isolate;
-  overflow-x: clip;
 }
 
 .fx *,
@@ -214,7 +213,7 @@
 .fx-dot[data-tone='violet'] { background: var(--violet); }
 .fx-dot[data-tone='muted'] { background: var(--text-3); box-shadow: none; }
 
-.fx-main { flex: 1; width: 100%; max-width: 1560px; margin: 0 auto; padding: 30px 28px 72px; min-width: 0; }
+.fx-main { flex: 1; width: 100%; max-width: 1560px; margin: 0 auto; padding: 26px 28px 56px; min-width: 0; }
 .fx-main[data-wide='true'] { max-width: none; padding: 0; }
 
 /* page head ---------------------------------------------------------------- */
@@ -579,7 +578,7 @@
 }
 
 /* landing ------------------------------------------------------------------ */
-.fx-landing { min-height: 100vh; display: flex; flex-direction: column; position: relative; overflow: hidden; }
+.fx-landing { min-height: 100vh; display: flex; flex-direction: column; position: relative; overflow-x: clip; overflow-y: visible; }
 .fx-landing-canvas { position: absolute; inset: 0; z-index: 0; }
 .fx-landing-canvas .fx-canvas { height: 100%; border-radius: 0; }
 .fx-landing-grade {
@@ -705,6 +704,7 @@
 @media (max-width: 1400px) {
   .fx-predict { grid-template-columns: 258px minmax(0, 1fr); }
   .fx-predict > :last-child { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; }
+  .fx-main { padding-bottom: 110px; }
 }
 
 @media (max-width: 1180px) {
@@ -714,6 +714,7 @@
   .fx-maneuver { grid-template-columns: minmax(0, 1fr); }
   .fx-predict { grid-template-columns: minmax(0, 1fr); }
   .fx-predict > :last-child { grid-template-columns: minmax(0, 1fr); }
+  .fx-main { padding-bottom: 96px; }
 }
 
 @media (max-width: 900px) {
@@ -738,7 +739,7 @@
   .fx-nav-links::-webkit-scrollbar { display: none; }
   .fx-nav-right { margin-left: auto; gap: 8px; }
   .fx-nav-right .fx-status { display: none; }
-  .fx-main { padding: 20px 16px 56px; }
+  .fx-main { padding: 18px 14px 72px; }
   .fx-page-head { gap: 16px; }
   .fx-grid-3, .fx-grid-2 { grid-template-columns: minmax(0, 1fr); }
   .fx-landing-inner { padding: 0 20px; }
