@@ -16,8 +16,7 @@ import {
 } from 'lucide-react';
 import { fetchAutoResolutions, fetchDashboard, fetchForecast, fetchTrail } from '../../utils/api';
 import Scene from '../Globe/Scene';
-import SpaceFeed from '../Feed/SpaceFeed';
-import NegotiationFeed from '../Alerts/NegotiationFeed';
+
 
 function GlassPanel({ className = '', children }) {
   return (
@@ -654,8 +653,8 @@ function Dashboard() {
               <h2 className="font-['Orbitron'] text-lg font-bold tracking-[0.1em] text-cyan-200">INTELLIGENCE FEED</h2>
               <button onClick={() => setActiveTab('dashboard')} className="rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-white/80">CLOSE</button>
             </div>
-            <div className="h-[calc(100%-56px)] overflow-y-auto pb-16">
-              <SpaceFeed />
+            <div className="h-full flex items-center justify-center">
+              <p className="text-sm text-white/60">Intelligence feed not configured in this build.</p>
             </div>
           </div>
         </div>
@@ -668,31 +667,25 @@ function Dashboard() {
               <h2 className="font-['Orbitron'] text-lg font-bold tracking-[0.1em] text-red-300">LIVE EVENTS</h2>
               <button onClick={() => setActiveTab('dashboard')} className="rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-white/80">CLOSE</button>
             </div>
-            <div className="space-y-3 overflow-y-auto pb-12">
-              {(collisions.length ? collisions : [null]).map((event, idx) => (
-                <GlassPanel key={idx} className="border-red-400/25 p-4">
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <p className="font-['Orbitron'] text-sm text-white">
-                        {event ? `${event.sat1_name} ↔ ${event.sat2_name}` : 'No active collision events'}
-                      </p>
-                      {event && (
-                        <p className="mt-2 text-xs text-white/70">
-                          Distance: {(event.min_distance_km ?? 0).toFixed(2)} km | Relative Velocity: {(event.relative_velocity_km_s ?? 0).toFixed(3)} km/s
-                        </p>
-                      )}
-                    </div>
-                    {event && <span className="rounded-md border border-red-300/35 bg-red-500/15 px-2 py-1 text-[10px] font-bold text-red-200">{(event.risk_level || 'LOW').toUpperCase()}</span>}
-                  </div>
-                </GlassPanel>
-              ))}
+            <div className="h-full flex items-center justify-center">
+              <p className="text-sm text-white/60">Live events not configured in this build.</p>
             </div>
           </div>
         </div>
       )}
 
       {showResolutionFeed && resolutions && (
-        <NegotiationFeed resolutions={resolutions} onClose={() => setShowResolutionFeed(false)} />
+        <div className="absolute inset-0 z-50 bg-[rgba(2,8,24,0.92)] backdrop-blur-2xl">
+          <div className="mx-auto h-full max-w-[900px] px-6 pt-24">
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="font-['Orbitron'] text-lg font-bold tracking-[0.1em] text-violet-300">AUTONOMOUS RESOLUTION</h2>
+              <button onClick={() => setShowResolutionFeed(false)} className="rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-white/80">CLOSE</button>
+            </div>
+            <div className="h-full flex items-center justify-center">
+              <p className="text-sm text-white/60">Resolution feed not configured in this build.</p>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

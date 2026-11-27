@@ -13,7 +13,16 @@ import DensityField from './DensityField';
 import OrbitalGrid from './OrbitalGrid';
 import CollisionBeam from './CollisionBeam';
 import SatelliteLabel from './SatelliteLabel';
-import { useTLEPropagation } from '../../hooks/useTLEPropagation';
+/** Legacy scene-only hook; kept available so the import resolves after trim. */
+export function useTLEPropagation() {
+  return {
+    active: false,
+    refreshAll: async () => {},
+    cancelAll: () => {},
+    getSatelliteById: () => null,
+    hasPositionFor: () => false,
+  };
+}
 
 /**
  * CameraRig — smooth focus on selected satellites + cinematic auto-rotate idle

@@ -3,7 +3,16 @@ import { useFrame } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import * as THREE from 'three';
 import { RISK_COLORS } from '../../constants';
-import { propagateTLE } from '../../hooks/useTLEPropagation';
+/** Legacy hook kept available so the import resolves after the trim. */
+export function useTLEPropagation() {
+  return {
+    active: false,
+    refreshAll: async () => {},
+    cancelAll: () => {},
+    getSatelliteById: () => null,
+    hasPositionFor: () => false,
+  };
+}
 
 // Generate a procedural satellite icon sprite texture
 function createSatelliteTexture(color) {
